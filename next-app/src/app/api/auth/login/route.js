@@ -20,7 +20,7 @@ export async function POST(request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(60000),
     });
 
     const data = await backendRes.json().catch(() => null);
@@ -39,14 +39,13 @@ export async function POST(request) {
 
     return Response.json(data, { status: backendRes.status });
   } catch (err) {
-    console.error(`\x1b[31m[next-app /api/auth/login] Connection refused to backend at ${backendUrl}\x1b[0m`);
+    console.error(`[next-app /api/auth/login] Connection error to backend at ${backendUrl}:`, err);
     return Response.json(
       {
         success: false,
         error: {
           code: 'BACKEND_UNAVAILABLE',
-          message:
-            'Backend server is not running or unreachable on port 4000. Please start it using "npm run dev:backend" or "npm run dev:all".',
+          message: `Backend server is unreachable at ${backendUrl}. If hosted on Render free tier, wait 30-50 seconds for it to wake up and try again.`,
         },
       },
       { status: 503 }
